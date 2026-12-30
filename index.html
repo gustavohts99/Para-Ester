@@ -1,0 +1,2010 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>O Destino Ainda Escreve Nós Dois</title>
+
+  <!-- Fontes Editoriais -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Great+Vibes&family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =====================================================================
+       VARIÁVEIS DE TEMA (NOITE PADRÃO / CLARO ALTERNATIVO)
+       ===================================================================== */
+    :root {
+      --bg-outer: #12090d;
+      --bg-page: #1e1017;
+      --bg-card: rgba(212, 175, 114, 0.08);
+      --text-ink: #f6efe6;
+      --text-muted: #c2acb5;
+      --gold: #d4af72;
+      --gold-bright: #efd097;
+      --gold-soft: rgba(212, 175, 114, 0.14);
+      --gold-glow: rgba(212, 175, 114, 0.65);
+      --rose: #d8929b;
+      --rose-soft: rgba(216, 146, 155, 0.14);
+      --border-frame: rgba(201, 166, 107, 0.35);
+      --topbar-bg: rgba(18, 9, 13, 0.94);
+      --page-shadow: 0 26px 64px -18px rgba(0, 0, 0, 0.85), inset 14px 0 28px -18px rgba(0, 0, 0, 0.72);
+    }
+
+    body.theme-light {
+      --bg-outer: #f7f1e8;
+      --bg-page: #fffaf3;
+      --bg-card: rgba(154, 114, 53, 0.07);
+      --text-ink: #2c1c23;
+      --text-muted: #6e5560;
+      --gold: #9a7235;
+      --gold-bright: #be9147;
+      --gold-soft: rgba(154, 114, 53, 0.12);
+      --gold-glow: rgba(154, 114, 53, 0.45);
+      --rose: #a85d68;
+      --rose-soft: rgba(168, 93, 104, 0.12);
+      --border-frame: rgba(154, 114, 53, 0.32);
+      --topbar-bg: rgba(247, 241, 232, 0.94);
+      --page-shadow: 0 22px 54px -20px rgba(44, 28, 35, 0.18), inset 12px 0 22px -16px rgba(44, 28, 35, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: 'Lora', Georgia, serif;
+      background-color: var(--bg-outer);
+      color: var(--text-ink);
+      overflow-x: hidden;
+      transition: background-color 0.45s ease, color 0.45s ease;
+    }
+
+    .font-display { font-family: 'Cormorant Garamond', Georgia, serif; }
+    .font-body    { font-family: 'Lora', Georgia, serif; }
+    .font-script  { font-family: 'Great Vibes', cursive; }
+    .font-ui      { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+
+    button, a {
+      touch-action: manipulation;
+    }
+
+    /* =====================================================================
+       CANVAS FIXO FORA DO FLUXO (NUNCA OCUPA ALTURA NEM GERA TELA VAZIA)
+       ===================================================================== */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* =====================================================================
+       CAPA DO LIVRO (IMEDIATAMENTE VISÍVEL E CENTRALIZADA)
+       ===================================================================== */
+    #cover-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      padding-bottom: calc(16px + env(safe-area-inset-bottom));
+      background: radial-gradient(circle at 50% 35%, rgba(44, 15, 28, 0.55) 0%, rgba(12, 5, 9, 0.92) 100%);
+      -webkit-perspective: 1800px;
+      perspective: 1800px;
+      transition: opacity 0.65s ease;
+    }
+
+    .cover-card {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      max-height: 92dvh;
+      aspect-ratio: 9 / 14;
+      border-radius: 6px 16px 16px 6px;
+      overflow: hidden;
+      background: #0a152b;
+      box-shadow:
+        0 32px 72px -14px rgba(0, 0, 0, 0.92),
+        inset 0 0 0 1px rgba(212, 175, 114, 0.4);
+      -webkit-transform-origin: left center;
+      transform-origin: left center;
+      -webkit-transform: rotateY(0deg);
+      transform: rotateY(0deg);
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      will-change: transform, opacity;
+      transition:
+        transform 0.7s cubic-bezier(0.645, 0.045, 0.355, 1),
+        -webkit-transform 0.7s cubic-bezier(0.645, 0.045, 0.355, 1),
+        opacity 0.68s ease;
+    }
+
+    .cover-card.opening {
+      -webkit-transform: rotateY(-105deg);
+      transform: rotateY(-105deg);
+      opacity: 0;
+    }
+
+    .cover-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    .cover-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(7, 13, 28, 0.62) 0%,
+        rgba(7, 13, 28, 0.22) 28%,
+        rgba(10, 12, 24, 0) 50%,
+        rgba(18, 7, 13, 0.18) 76%,
+        rgba(12, 4, 8, 0.72) 100%
+      );
+    }
+
+    .cover-spine {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 24px;
+      z-index: 3;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.58) 0%, rgba(255, 255, 255, 0.06) 38%, rgba(0, 0, 0, 0.22) 58%, transparent 100%);
+    }
+
+    .cover-gold-border {
+      position: absolute;
+      inset: 10px 10px 10px 18px;
+      border: 1px solid rgba(212, 175, 114, 0.34);
+      border-radius: 3px 10px 10px 3px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .cover-overlay {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      height: 100%;
+      padding: 1.75rem 1.4rem 1.25rem 1.85rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    @keyframes beamPulse {
+      0%, 100% { opacity: 0.72; }
+      50% { opacity: 1; }
+    }
+
+    @keyframes starBlink {
+      0%, 100% { opacity: 0.32; }
+      50% { opacity: 0.95; }
+    }
+
+    @keyframes gentleHint {
+      0%, 100% { opacity: 0.68; }
+      50% { opacity: 1; }
+    }
+
+    .beam-anim { animation: beamPulse 7s ease-in-out infinite; }
+    .twinkle-a { animation: starBlink 4.2s ease-in-out infinite; }
+    .twinkle-b { animation: starBlink 5.4s ease-in-out infinite 1.3s; }
+    .hint-pulse { animation: gentleHint 2.8s ease-in-out infinite; }
+
+    /* Selo de cera bordô em formato de coração com G & E */
+    .heart-seal-btn {
+      width: 82px;
+      height: 76px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.78));
+      transition: transform 0.28s ease, filter 0.3s ease, opacity 0.4s ease;
+    }
+
+    .heart-seal-btn:hover,
+    .heart-seal-btn:focus-visible {
+      transform: scale(1.08);
+      filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 18px rgba(212, 175, 114, 0.7));
+      outline: none;
+    }
+
+    .heart-seal-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* =====================================================================
+       LEITOR DO LIVRO (INICIA COM DISPLAY: NONE)
+       ===================================================================== */
+    #book-reader {
+      display: none;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100dvh;
+      position: relative;
+      z-index: 10;
+    }
+
+    .reader-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: var(--topbar-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-frame);
+    }
+
+    .progress-track {
+      height: 2.5px;
+      width: 100%;
+      background: transparent;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 8.33%;
+      background: linear-gradient(90deg, var(--rose) 0%, var(--gold) 100%);
+      transition: width 0.3s ease-out;
+    }
+
+    .reader-main {
+      width: 100%;
+      max-width: 44rem;
+      margin: 0 auto;
+      padding: 1.25rem 0.9rem calc(2rem + env(safe-area-inset-bottom));
+      -webkit-perspective: 1800px;
+      perspective: 1800px;
+    }
+
+    @media (min-width: 640px) {
+      .reader-main {
+        padding: 1.75rem 1.5rem calc(2.5rem + env(safe-area-inset-bottom));
+      }
+    }
+
+    .book-sheet {
+      position: relative;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-frame);
+      border-radius: 0.45rem 1rem 1rem 0.45rem;
+      box-shadow: var(--page-shadow);
+      padding: 1.85rem 1.25rem 1.5rem;
+      transition: background-color 0.45s ease, border-color 0.45s ease;
+    }
+
+    @media (min-width: 640px) {
+      .book-sheet {
+        padding: 3rem 2.75rem 2.25rem;
+      }
+    }
+
+    .book-sheet::before {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border: 1px solid var(--border-frame);
+      border-radius: 0.35rem 0.75rem 0.75rem 0.35rem;
+      opacity: 0.38;
+      pointer-events: none;
+    }
+
+    /* Container das páginas com perspectiva 3D */
+    .pages-stage {
+      position: relative;
+      -webkit-perspective: 1800px;
+      perspective: 1800px;
+    }
+
+    /* Modo Por Páginas: inativas com display: none! */
+    #book-content.mode-pages .book-page {
+      display: none;
+      position: relative;
+      z-index: 2;
+    }
+
+    #book-content.mode-pages .book-page.active {
+      display: block;
+    }
+
+    /* Página saindo em 3D sobre a nova página já visível por baixo */
+    #book-content.mode-pages .book-page.turning-out {
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 5;
+      background-color: var(--bg-page);
+      -webkit-transform-origin: left center;
+      transform-origin: left center;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      pointer-events: none;
+      box-shadow: 16px 0 36px -12px rgba(0, 0, 0, 0.55);
+      transition:
+        transform 0.55s cubic-bezier(0.645, 0.045, 0.355, 1),
+        -webkit-transform 0.55s cubic-bezier(0.645, 0.045, 0.355, 1),
+        opacity 0.55s ease;
+    }
+
+    #book-content.mode-pages .book-page.turning-out.turn-next-end {
+      -webkit-transform: rotateY(-100deg);
+      transform: rotateY(-100deg);
+      opacity: 0.1;
+    }
+
+    #book-content.mode-pages .book-page.turning-out.turn-prev-start {
+      -webkit-transform: rotateY(-100deg);
+      transform: rotateY(-100deg);
+      opacity: 0.1;
+    }
+
+    #book-content.mode-pages .book-page.turning-out.turn-prev-end {
+      -webkit-transform: rotateY(0deg);
+      transform: rotateY(0deg);
+      opacity: 1;
+    }
+
+    #book-content.mode-pages .page-divider {
+      display: none;
+    }
+
+    /* Modo Livro Completo */
+    #book-content.mode-full .book-page {
+      display: block;
+      position: relative;
+    }
+
+    #book-content.mode-full .page-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.85rem;
+      margin: 2.5rem 0;
+      color: var(--gold);
+      opacity: 0.72;
+    }
+
+    #book-content.mode-full .page-divider::before,
+    #book-content.mode-full .page-divider::after {
+      content: '';
+      height: 1px;
+      width: 56px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    /* Tipografia do texto */
+    .book-p {
+      font-size: 1.01rem;
+      line-height: 1.86;
+      margin-bottom: 1.18rem;
+      color: var(--text-ink);
+    }
+
+    @media (min-width: 640px) {
+      .book-p { font-size: 1.06rem; }
+    }
+
+    /* =====================================================================
+       ARTES MINIMALISTAS INTERATIVAS EM DOURADO
+       ===================================================================== */
+    .page-art {
+      cursor: pointer;
+      transition: transform 0.3s ease, filter 0.4s ease;
+    }
+
+    .page-art:hover {
+      transform: scale(1.05);
+      filter: drop-shadow(0 0 8px var(--gold-soft));
+    }
+
+    .page-art .art-glow {
+      opacity: 0.25;
+      transition: opacity 0.55s ease, filter 0.55s ease;
+    }
+
+    .page-art .art-stroke {
+      transition: stroke-width 0.45s ease, opacity 0.45s ease, filter 0.45s ease;
+    }
+
+    .page-art.lit {
+      filter: drop-shadow(0 0 12px var(--gold-glow));
+    }
+
+    .page-art.lit .art-glow {
+      opacity: 0.92;
+      filter: drop-shadow(0 0 10px var(--gold-glow));
+    }
+
+    .page-art.lit .art-stroke {
+      opacity: 1 !important;
+      stroke-width: 1.75 !important;
+    }
+
+    .cord-strand {
+      transition: opacity 0.45s ease, stroke-width 0.45s ease, filter 0.45s ease;
+    }
+
+    .cord-strand.lit-strand {
+      opacity: 1 !important;
+      stroke-width: 2.3 !important;
+      filter: drop-shadow(0 0 8px var(--gold-glow));
+    }
+
+    .magic-phrase {
+      display: inline;
+      cursor: pointer;
+      border-bottom: 1px dotted var(--gold);
+      padding-bottom: 1px;
+      border-radius: 3px;
+      transition: color 0.3s ease, text-shadow 0.3s ease, background-color 0.3s ease;
+    }
+
+    .magic-phrase:hover,
+    .magic-phrase.active-glow {
+      color: var(--gold);
+      text-shadow: 0 0 14px var(--gold-glow);
+      background-color: var(--gold-soft);
+    }
+
+    /* Cartões da Página 6 */
+    .detail-card {
+      border: 1px solid var(--border-frame);
+      background-color: var(--bg-card);
+      border-radius: 0.75rem;
+      padding: 0.95rem 1.05rem;
+      transition: border-color 0.25s ease;
+    }
+
+    .detail-card:hover {
+      border-color: var(--gold);
+    }
+
+    /* Controles e botões */
+    .pill-btn {
+      border: 1px solid var(--border-frame);
+      color: var(--text-ink);
+      background: transparent;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--gold);
+      background-color: var(--gold-soft);
+    }
+
+    .pill-btn.pill-gold {
+      border-color: var(--gold);
+      background-color: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .btn-primary-gold {
+      background: linear-gradient(135deg, #621c30 0%, #431120 100%);
+      color: #f6efe6;
+      border: 1px solid rgba(212, 175, 114, 0.65);
+      border-radius: 9999px;
+      box-shadow: 0 10px 24px -10px rgba(74, 21, 37, 0.75);
+      cursor: pointer;
+      transition: transform 0.22s ease, filter 0.25s ease;
+    }
+
+    .btn-primary-gold:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    .btn-primary-gold:active {
+      transform: scale(0.97);
+    }
+
+    /* Botões finais da Página 12 perfeitamente contidos */
+    .final-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+
+    .final-btn {
+      max-width: 100%;
+      box-sizing: border-box;
+      padding: 0.65rem 1.2rem;
+      font-size: 0.85rem;
+      line-height: 1.25;
+      text-align: center;
+    }
+
+    /* Menu do Índice */
+    .toc-drawer {
+      position: fixed;
+      top: 3.6rem;
+      left: 0.75rem;
+      z-index: 45;
+      width: min(305px, calc(100vw - 1.5rem));
+      max-height: 75dvh;
+      overflow-y: auto;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-frame);
+      border-radius: 0.9rem;
+      box-shadow: var(--page-shadow);
+      padding: 0.6rem;
+      display: none;
+    }
+
+    .toc-drawer.open {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Canvas fixo de partículas douradas fora do fluxo -->
+  <canvas id="starfield" aria-hidden="true"></canvas>
+
+  <!-- ===================================================================
+       1. CAPA DO LIVRO (ÚNICA, INTEIRIÇA E IMEDIATAMENTE VISÍVEL)
+       =================================================================== -->
+  <section id="cover-screen" aria-label="Capa do livro O Destino Ainda Escreve Nós Dois">
+    <div id="coverCard" class="cover-card">
+      <!-- Arte SVG preenchendo 100% da capa sem recorte interno -->
+      <svg class="cover-svg" viewBox="0 0 600 920" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Céu noturno estrelado, farol iluminando o mar e casal adulto abraçado no mirante rochoso">
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0a152b" />
+            <stop offset="42%" stop-color="#111d3a" />
+            <stop offset="76%" stop-color="#270d18" />
+            <stop offset="100%" stop-color="#481829" />
+          </linearGradient>
+
+          <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#210d17" />
+            <stop offset="40%" stop-color="#0f1833" />
+            <stop offset="100%" stop-color="#091021" />
+          </linearGradient>
+
+          <linearGradient id="beamMain" x1="1" y1="0.3" x2="0" y2="0.6">
+            <stop offset="0%" stop-color="#fff2cc" stop-opacity="0.52" />
+            <stop offset="38%" stop-color="#ecc26d" stop-opacity="0.22" />
+            <stop offset="78%" stop-color="#d4af72" stop-opacity="0.07" />
+            <stop offset="100%" stop-color="#d4af72" stop-opacity="0" />
+          </linearGradient>
+
+          <linearGradient id="beamSoft" x1="1" y1="0.28" x2="0" y2="0.62">
+            <stop offset="0%" stop-color="#ecc26d" stop-opacity="0.24" />
+            <stop offset="55%" stop-color="#ecc26d" stop-opacity="0.08" />
+            <stop offset="100%" stop-color="#ecc26d" stop-opacity="0" />
+          </linearGradient>
+
+          <radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fff6d6" stop-opacity="1" />
+            <stop offset="30%" stop-color="#ecc26d" stop-opacity="0.74" />
+            <stop offset="68%" stop-color="#d4af72" stop-opacity="0.2" />
+            <stop offset="100%" stop-color="#d4af72" stop-opacity="0" />
+          </radialGradient>
+
+          <radialGradient id="coupleHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ecc26d" stop-opacity="0.2" />
+            <stop offset="52%" stop-color="#6e2338" stop-opacity="0.14" />
+            <stop offset="100%" stop-color="#091021" stop-opacity="0" />
+          </radialGradient>
+
+          <linearGradient id="towerGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#0b0711" />
+            <stop offset="54%" stop-color="#1e1522" />
+            <stop offset="86%" stop-color="#4e352f" />
+            <stop offset="100%" stop-color="#d4af72" />
+          </linearGradient>
+
+          <linearGradient id="humanFill" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#09060e" />
+            <stop offset="76%" stop-color="#120a17" />
+            <stop offset="100%" stop-color="#2c1721" />
+          </linearGradient>
+
+          <linearGradient id="rimGold" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fff2cc" stop-opacity="0.96" />
+            <stop offset="55%" stop-color="#ecc26d" stop-opacity="0.72" />
+            <stop offset="100%" stop-color="#d4af72" stop-opacity="0.12" />
+          </linearGradient>
+
+          <linearGradient id="cliffGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#13070d" />
+            <stop offset="42%" stop-color="#0b0408" />
+            <stop offset="100%" stop-color="#070205" />
+          </linearGradient>
+
+          <filter id="goldGlowFilter" x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur stdDeviation="2.5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- Céu noturno -->
+        <rect x="0" y="0" width="600" height="545" fill="url(#skyGrad)" />
+
+        <!-- Estrelas -->
+        <g fill="#f7efe4">
+          <circle class="twinkle-a" cx="68" cy="54" r="1.5" opacity="0.75" />
+          <circle cx="525" cy="48" r="1.4" opacity="0.62" />
+          <circle class="twinkle-b" cx="56" cy="215" r="1.7" opacity="0.74" />
+          <circle cx="145" cy="256" r="1.3" opacity="0.55" />
+          <circle class="twinkle-a" cx="294" cy="282" r="1.8" opacity="0.82" />
+          <circle cx="385" cy="248" r="1.4" opacity="0.6" />
+          <circle class="twinkle-b" cx="532" cy="232" r="1.8" opacity="0.8" />
+          <circle cx="462" cy="298" r="1.3" opacity="0.52" />
+          <circle cx="96" cy="324" r="1.5" opacity="0.6" />
+          <circle class="twinkle-a" cx="364" cy="338" r="1.5" opacity="0.66" />
+          <circle cx="556" cy="332" r="1.4" opacity="0.56" />
+          <circle cx="202" cy="380" r="1.2" opacity="0.48" />
+          <circle cx="432" cy="386" r="1.3" opacity="0.5" />
+        </g>
+
+        <!-- Nuvens horizontais sutis -->
+        <g fill-opacity="0.22">
+          <ellipse cx="145" cy="465" rx="180" ry="22" fill="#18274f" />
+          <ellipse cx="402" cy="492" rx="215" ry="20" fill="#4f1d2f" />
+          <ellipse cx="216" cy="522" rx="240" ry="16" fill="#5e2433" />
+        </g>
+
+        <!-- Feixe de luz dourada do farol -->
+        <g class="beam-anim">
+          <polygon points="492,362 0,266 0,542 492,371" fill="url(#beamSoft)" />
+          <polygon points="492,364 0,315 0,494 492,370" fill="url(#beamMain)" />
+        </g>
+
+        <!-- Mar e horizonte -->
+        <rect x="0" y="545" width="600" height="225" fill="url(#seaGrad)" />
+        <line x1="0" y1="545" x2="600" y2="545" stroke="#ecc26d" stroke-opacity="0.3" stroke-width="1.4" />
+
+        <!-- Ondas finas -->
+        <g stroke="#8ba0cf" stroke-opacity="0.16" stroke-linecap="round">
+          <line x1="24" y1="572" x2="168" y2="572" stroke-width="1.3" />
+          <line x1="88" y1="604" x2="292" y2="604" stroke-width="1.4" />
+          <line x1="12" y1="640" x2="192" y2="640" stroke-width="1.5" />
+          <line x1="315" y1="668" x2="552" y2="668" stroke-width="1.4" />
+        </g>
+
+        <!-- Reflexo dourado na água -->
+        <g stroke="#ecc26d" stroke-linecap="round">
+          <line x1="474" y1="560" x2="510" y2="560" stroke-width="2.6" opacity="0.74" />
+          <line x1="459" y1="577" x2="525" y2="577" stroke-width="2.4" opacity="0.6" />
+          <line x1="444" y1="597" x2="540" y2="597" stroke-width="2.2" opacity="0.48" />
+          <line x1="429" y1="618" x2="552" y2="618" stroke-width="2" opacity="0.36" />
+          <line x1="411" y1="643" x2="564" y2="643" stroke-width="1.8" opacity="0.26" />
+          <line x1="396" y1="670" x2="570" y2="670" stroke-width="1.5" opacity="0.16" />
+        </g>
+
+        <!-- Promontório rochoso e farol clássico -->
+        <path d="M384 558 C420 528, 462 516, 504 516 C543 516, 576 524, 600 530 L600 578 L372 566 Z" fill="#09060e" />
+        <path d="M384 558 C420 528, 462 516, 504 516" stroke="#d4af72" stroke-opacity="0.32" stroke-width="1.3" fill="none" />
+
+        <g>
+          <path d="M470 524 L480 380 L504 380 L514 524 Z" fill="url(#towerGrad)" />
+          <rect x="489" y="410" width="6" height="11" rx="1.8" fill="#fff2cc" opacity="0.88" />
+          <rect x="488" y="456" width="7" height="12" rx="1.8" fill="#ecc26d" opacity="0.72" />
+          <rect x="474" y="374" width="36" height="6" rx="1.8" fill="#17101b" stroke="#ecc26d" stroke-opacity="0.68" stroke-width="1.2" />
+          <line x1="476" y1="368" x2="508" y2="368" stroke="#ecc26d" stroke-opacity="0.58" stroke-width="1.1" />
+          <line x1="480" y1="368" x2="480" y2="374" stroke="#ecc26d" stroke-opacity="0.58" stroke-width="1" />
+          <line x1="492" y1="368" x2="492" y2="374" stroke="#ecc26d" stroke-opacity="0.58" stroke-width="1" />
+          <line x1="504" y1="368" x2="504" y2="374" stroke="#ecc26d" stroke-opacity="0.58" stroke-width="1" />
+          <rect x="482" y="348" width="20" height="26" fill="#fff6d6" opacity="0.96" />
+          <path d="M477 348 L492 325 L507 348 Z" fill="#120c18" stroke="#ecc26d" stroke-opacity="0.74" stroke-width="1.3" />
+          <line x1="492" y1="312" x2="492" y2="325" stroke="#ecc26d" stroke-width="1.6" />
+          <circle cx="492" cy="362" r="56" fill="url(#lanternGlow)" />
+        </g>
+
+        <!-- Halo suave atrás do casal -->
+        <ellipse cx="242" cy="596" rx="138" ry="144" fill="url(#coupleHalo)" />
+
+        <!-- Mirante rochoso contínuo em primeiro plano -->
+        <path d="M0 720 Q195 698 352 714 Q480 726 600 704 L600 920 L0 920 Z" fill="url(#cliffGrad)" />
+        <path d="M0 720 Q195 698 352 714 Q480 726 600 704" stroke="#d4af72" stroke-opacity="0.34" stroke-width="1.6" fill="none" />
+
+        <!-- Sombra sob o casal -->
+        <ellipse cx="240" cy="713" rx="64" ry="7" fill="#030104" opacity="0.9" />
+
+        <!-- Casal adulto abraçado em silhuetas anatômicas com rim light dourado -->
+        <g>
+          <!-- Homem -->
+          <path d="
+            M204 504
+            C204 490, 212 482, 221 482
+            C230 482, 234 490, 234 499
+            C236 502, 237 505, 236 508
+            C234 511, 231 514, 228 517
+            C225 522, 224 525, 224 530
+            C234 534, 243 542, 246 554
+            L249 600
+            C248 618, 243 630, 238 640
+            L237 698
+            C242 702, 245 707, 243 712
+            L219 712
+            L218 649
+            L213 649
+            L210 703
+            C212 707, 210 712, 204 712
+            L188 712
+            C186 706, 191 701, 194 698
+            L192 637
+            C188 615, 186 588, 189 563
+            C192 544, 200 534, 209 530
+            C209 524, 207 519, 204 514
+            C202 511, 204 507, 204 504 Z
+          " fill="url(#humanFill)" />
+
+          <path d="M189 570 L185 634 C204 642, 226 642, 245 634 L246 570 Z" fill="#09060e" />
+
+          <!-- Braço dele envolvendo a cintura dela -->
+          <path d="
+            M237 557
+            C252 572, 266 586, 278 594
+            C282 597, 281 606, 275 606
+            C261 606, 245 594, 233 579 Z
+          " fill="#09060e" />
+
+          <!-- Mulher -->
+          <path d="
+            M243 522
+            C243 511, 251 504, 260 504
+            C270 504, 276 513, 278 524
+            C278 530, 275 534, 272 539
+            C273 544, 275 548, 275 551
+            C282 559, 285 571, 282 586
+            C279 597, 276 606, 275 615
+            C285 646, 297 674, 309 697
+            C288 703, 261 703, 240 698
+            L243 712
+            L233 712
+            L234 697
+            C236 671, 237 646, 239 618
+            C234 606, 233 591, 234 573
+            C236 560, 240 551, 246 544
+            C242 539, 243 530, 243 522 Z
+          " fill="url(#humanFill)" />
+
+          <!-- Cabelo esvoaçando suavemente com a brisa do mar -->
+          <path d="
+            M260 504
+            C272 505, 279 514, 281 527
+            C291 533, 303 534, 317 530
+            C309 541, 297 548, 285 550
+            C297 559, 311 562, 323 559
+            C311 570, 297 574, 284 571
+            C278 560, 275 547, 269 534 Z
+          " fill="#0b0712" />
+
+          <!-- Braço dela no ombro dele -->
+          <path d="
+            M252 560
+            C243 563, 231 560, 224 550
+            C221 545, 225 540, 231 544
+            C240 550, 248 551, 255 553 Z
+          " fill="#09060e" />
+
+          <!-- Rim light dourado no lado iluminado pelo farol -->
+          <g fill="none" stroke="url(#rimGold)" stroke-linecap="round" filter="url(#goldGlowFilter)">
+            <path d="M221 482 C230 482, 234 490, 234 499 C236 502, 237 505, 236 508" stroke-width="1.8" />
+            <path d="M260 504 C272 505, 279 514, 281 527 C291 533, 303 534, 317 530" stroke-width="2" />
+            <path d="M285 550 C297 559, 311 562, 323 559" stroke-width="1.7" />
+            <path d="M282 586 C279 597, 276 606, 275 615 C285 646, 297 674, 309 697" stroke-width="1.9" />
+            <path d="M237 557 C252 572, 266 586, 278 594" stroke-width="1.4" opacity="0.68" />
+          </g>
+        </g>
+      </svg>
+
+      <!-- Acabamento editorial da capa -->
+      <div class="cover-scrim" aria-hidden="true"></div>
+      <div class="cover-spine" aria-hidden="true"></div>
+      <div class="cover-gold-border" aria-hidden="true"></div>
+
+      <!-- Conteúdo sobreposto na capa -->
+      <div class="cover-overlay">
+        <div class="text-center px-2 pt-2">
+          <p class="font-ui text-[10px] uppercase tracking-[0.28em] text-[#efd097]/85 mb-2">
+            Edição Única
+          </p>
+          <h1 class="font-display text-[1.9rem] sm:text-[2.25rem] font-semibold tracking-wide text-[#f6efe6] leading-[1.12] drop-shadow-[0_2px_12px_rgba(0,0,0,0.88)]">
+            O Destino Ainda Escreve Nós Dois
+          </h1>
+          <div class="w-12 h-[1px] bg-[#d4af72]/65 mx-auto my-2.5"></div>
+          <p class="font-display italic text-[0.98rem] sm:text-[1.08rem] text-[#f2e2c6] leading-snug max-w-[290px] mx-auto drop-shadow-[0_2px_8px_rgba(0,0,0,0.88)]">
+            Uma história de distância, reencontros e tudo aquilo que ainda vamos viver.
+          </p>
+        </div>
+
+        <!-- Selo de cera bordô em formato de coração com G & E -->
+        <div class="flex flex-col items-center pb-1">
+          <button
+            id="openBookBtn"
+            type="button"
+            class="heart-seal-btn"
+            aria-label="Abrir o livro tocando no selo de coração G e E"
+            onclick="openBook()"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 94" class="w-full h-full pointer-events-none select-none" aria-hidden="true">
+              <defs>
+                <radialGradient id="waxHeartFill" cx="34%" cy="28%" r="72%">
+                  <stop offset="0%" stop-color="#9e3b51" />
+                  <stop offset="56%" stop-color="#6d1f31" />
+                  <stop offset="100%" stop-color="#45101d" />
+                </radialGradient>
+                <linearGradient id="waxHeartGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f6e0b3" />
+                  <stop offset="50%" stop-color="#d4af72" />
+                  <stop offset="100%" stop-color="#9a7235" />
+                </linearGradient>
+              </defs>
+              <path d="M50 88 C47 85 11 59 11 32 C11 16 23 6 36 6 C43 6 48 10 50 15 C52 10 57 6 64 6 C77 6 89 16 89 32 C89 59 53 85 50 88 Z" fill="url(#waxHeartFill)" stroke="url(#waxHeartGold)" stroke-width="2.2" stroke-linejoin="round" />
+              <path d="M50 81 C47 78 17 55 17 32 C17 20 26 12 36 12 C42 12 47 16 50 21 C53 16 58 12 64 12 C74 12 83 20 83 32 C83 55 53 78 50 81 Z" fill="none" stroke="#efd097" stroke-opacity="0.72" stroke-width="1" stroke-linejoin="round" />
+              <path d="M24 25 C25 19 30 16 36 16" fill="none" stroke="#ffe8d6" stroke-opacity="0.34" stroke-width="2" stroke-linecap="round" />
+              <text x="50" y="51" text-anchor="middle" fill="#f6e0b3" font-family="'Cormorant Garamond', Georgia, serif" font-size="19" font-weight="600" letter-spacing="1.2">G &amp; E</text>
+            </svg>
+          </button>
+          <p class="font-display italic text-[0.92rem] text-[#f2e2c6] mt-2 hint-pulse select-none drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
+            Toque no selo para abrir
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       2. LEITOR DO LIVRO (INICIA COM DISPLAY: NONE)
+       =================================================================== -->
+  <div id="book-reader">
+
+    <!-- Cabeçalho superior fixo e limpo (sem contagem de páginas) -->
+    <header class="reader-header">
+      <div class="max-w-3xl mx-auto px-3 sm:px-5 h-13 py-2 flex items-center justify-between gap-2">
+        <button
+          id="tocBtn"
+          type="button"
+          onclick="toggleToc()"
+          class="pill-btn font-ui px-3 py-1.5 text-xs whitespace-nowrap"
+          aria-expanded="false"
+          aria-controls="tocDrawer"
+        >
+          Índice
+        </button>
+
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button
+            id="modeBtn"
+            type="button"
+            onclick="toggleReadMode()"
+            class="pill-btn font-ui px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs whitespace-nowrap"
+          >
+            Livro completo
+          </button>
+
+          <a
+            id="headerSpotifyLink"
+            href="https://open.spotify.com/playlist/6f0Q1G9ly9vMU6WXiXJFJF?si=gzd_DIyaT0u77RyKXF7Nxw&utm_source=copy-link&pt=d71998f35b3d624ba4df98d14ffcab0d&pi=AR0JxKGyRu69e&sci=spotify%3Acard-config%3A435wMXQjMQTegr87vhwVxP"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="pill-btn pill-gold font-ui px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs inline-flex items-center gap-1 whitespace-nowrap"
+            aria-label="Abrir playlist no Spotify"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18V5l12-2v13"></path>
+              <circle cx="6" cy="18" r="3"></circle>
+              <circle cx="18" cy="16" r="3"></circle>
+            </svg>
+            <span>Playlist</span>
+          </a>
+
+          <button
+            id="themeBtn"
+            type="button"
+            onclick="toggleTheme()"
+            class="pill-btn font-ui px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs whitespace-nowrap"
+          >
+            Claro
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra fina dourada de progresso -->
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+    </header>
+
+    <!-- Menu do Índice das 12 páginas -->
+    <nav id="tocDrawer" class="toc-drawer" aria-label="Índice do livro">
+      <div class="flex items-center justify-between px-2.5 py-1.5 border-b border-[var(--border-frame)] mb-1">
+        <span class="font-display text-sm uppercase tracking-wider text-[var(--gold)]">Índice</span>
+        <button type="button" onclick="toggleToc(false)" class="font-ui text-xs text-[var(--text-muted)] px-1">✕</button>
+      </div>
+      <ul class="space-y-0.5 font-ui text-xs">
+        <li><button type="button" onclick="jumpToPage(1)" class="toc-item w-full text-left px-2.5 py-2 rounded-lg hover:bg-[var(--gold-soft)]" data-toc="1">1. Antes de Começar...</button></li>
+        <li><button type="button" onclick="jumpToPage(2)" class="toc-item w-full text-left px-2.5 py-2 rounded-lg hover:bg-[var(--gold-soft)]" data-toc="2">2. Dedicatória: Meu Eterno Farol</button></li>
+        <li><button type="button" onclick="jumpToPage(3)" class="toc-item w-full text-left px-2.5 py-2 rounded-lg hover:bg-[var(--gold-soft)]" data-toc="3">3. Capítulo I: O Destino Nos Trouxe de Volta</button></li>
+        <li><button type="button" onclick="jumpToPage(4)" class="toc-item w-full text-left px-2.5 py-2 rounded-lg hover:bg-[var(--gold-soft)]" data-toc="4">4. O Que a Distância Nos Ensinou</button></li>
+        <li><button type="button" onclick="jumpToPage(5)" class="toc-item w-full text-left px-2.5 py-2 rounded-lg hover:bg-[var(--gold-soft)]" data-toc="5">5. Capítulo II: Um Novo Começo</button></li>
+        <li><button type="button" onclick="jumpToPage(6)" class="toc-item w-full text-left px-2.5 py-2 rounded-lg hover:bg-[var(--gold-soft)]" data-toc="6">6. Quem É Você, Ester?</button></li>
+        <li><button type="button" onclick="jumpToPage(7)" class="toc-item w-full text-left px-2.5 py-2 rounded-lg hover:bg-[var(--gold-soft)]" data-toc="7">7. O Que Sinto Por Você Hoje</button></li>
+        <li><button type="button" onclick="jumpToPage(8)" class="toc-item w-full text-left px-2.5 py-2 rounded-lg hover:bg-[var(--gold-soft)]" data-toc="8">8. Capítulo III: Escolher Você, Mesmo Que...</button></li>
+        <li><button type="button" onclick="jumpToPage(9)" class="toc-item w-full text-left px-2.5 py-2 rounded-lg hover:bg-[var(--gold-soft)]" data-toc="9">9. Capítulo IV: Tudo Aquilo Que Ainda Vamos Viver</button></li>
+        <li><button type="button" onclick="jumpToPage(10)" class="toc-item w-full text-left px-2.5 py-2 rounded-lg hover:bg-[var(--gold-soft)]" data-toc="10">10. Capítulo V: Um Cordão de Três Dobras</button></li>
+        <li><button type="button" onclick="jumpToPage(11)" class="toc-item w-full text-left px-2.5 py-2 rounded-lg hover:bg-[var(--gold-soft)]" data-toc="11">11. Encerramento: O Começo de Tudo</button></li>
+        <li><button type="button" onclick="jumpToPage(12)" class="toc-item w-full text-left px-2.5 py-2 rounded-lg hover:bg-[var(--gold-soft)]" data-toc="12">12. Epílogo: O Começo de Uma Vida Inteira</button></li>
+      </ul>
+    </nav>
+
+    <!-- Área de leitura imediatamente abaixo do cabeçalho -->
+    <div class="reader-main">
+      <article class="book-sheet">
+        <div class="pages-stage">
+          <main id="book-content" class="mode-pages">
+
+            <!-- PÁGINA 1: ANTES DE COMEÇAR... -->
+            <section class="book-page active" data-page="1">
+              <div class="text-center mb-6">
+                <h2 class="font-display text-[1.9rem] sm:text-[2.2rem] font-medium text-[var(--gold)] leading-tight">
+                  Antes de Começar...
+                </h2>
+
+                <!-- Arte SVG interativa: notas musicais e ondas sonoras -->
+                <svg id="artP1" viewBox="0 0 160 64" class="page-art w-32 h-14 mx-auto mt-3" fill="none" xmlns="http://www.w3.org/2000/svg" role="button" tabindex="0" aria-label="Ilustração musical interativa" onclick="triggerArt('artP1', event, 'notes')">
+                  <path class="art-glow" d="M18 32 Q38 16 58 32 T98 32 T142 32" stroke="var(--gold)" stroke-width="1.3" stroke-linecap="round" />
+                  <path class="art-glow" d="M26 37 Q46 50 66 37 T106 37 T134 37" stroke="var(--rose)" stroke-width="1.05" stroke-linecap="round" />
+                  <path class="art-stroke" d="M74 44 V18 L96 13 V38" stroke="var(--gold)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle class="art-stroke" cx="69" cy="45" r="4.5" stroke="var(--gold)" stroke-width="1.25" />
+                  <circle class="art-stroke" cx="91" cy="39" r="4.5" stroke="var(--gold)" stroke-width="1.25" />
+                  <path d="M52 56 H108" stroke="var(--gold)" stroke-width="0.9" stroke-linecap="round" opacity="0.55" />
+                </svg>
+                <p class="font-ui text-[10px] uppercase tracking-wider text-[var(--text-muted)] mt-1">
+                  Toque na ilustração
+                </p>
+              </div>
+
+              <p class="book-p">Este pequeno livro reúne lembranças, sentimentos, aprendizados, planos e tudo aquilo que ainda desejo viver ao seu lado, Ester. Cada página foi escrita com calma, pensando na nossa história e no que estamos construindo agora.</p>
+
+              <p class="book-p">Preparei também uma playlist especial no Spotify com as músicas que me fazem lembrar de você, para que você possa guardar essas canções e escutá-las durante a leitura.</p>
+
+              <p class="font-display italic text-[1.28rem] sm:text-[1.42rem] text-center text-[var(--rose)] my-5 px-2">
+                “Dê o play e permita que essas canções acompanhem cada página.”
+              </p>
+
+              <p class="book-p">Ao longo das páginas, tocar nas ilustrações douradas e nas frases em destaque revela pequenos detalhes animados preparados para cada capítulo.</p>
+
+              <div class="final-actions mt-6">
+                <a
+                  id="page1SpotifyLink"
+                  href="https://open.spotify.com/playlist/6f0Q1G9ly9vMU6WXiXJFJF?si=gzd_DIyaT0u77RyKXF7Nxw&utm_source=copy-link&pt=d71998f35b3d624ba4df98d14ffcab0d&pi=AR0JxKGyRu69e&sci=spotify%3Acard-config%3A435wMXQjMQTegr87vhwVxP"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-primary-gold final-btn font-ui inline-flex items-center justify-center gap-2"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 18V5l12-2v13"></path>
+                    <circle cx="6" cy="18" r="3"></circle>
+                    <circle cx="18" cy="16" r="3"></circle>
+                  </svg>
+                  <span>Ouvir playlist no Spotify</span>
+                </a>
+              </div>
+            </section>
+
+            <div class="page-divider" aria-hidden="true"><span class="text-xs">✦</span></div>
+
+            <!-- PÁGINA 2: DEDICATÓRIA -->
+            <section class="book-page" data-page="2">
+              <div class="text-center mb-7">
+                <p class="font-ui text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-[var(--gold)]">
+                  Dedicatória
+                </p>
+                <h2 class="font-display italic text-[1.68rem] sm:text-[1.98rem] font-normal text-[var(--rose)] mt-1 leading-snug">
+                  À Minha Ester, Meu Eterno Farol
+                </h2>
+
+                <!-- Arte SVG interativa: farol minimalista -->
+                <svg id="artP2" viewBox="0 0 160 66" class="page-art w-32 h-14 mx-auto mt-3.5" fill="none" xmlns="http://www.w3.org/2000/svg" role="button" tabindex="0" aria-label="Ilustração do farol interativa" onclick="triggerArt('artP2', event, 'gold')">
+                  <path class="art-glow" d="M72 20 L10 6 L10 34 Z" fill="var(--gold)" />
+                  <path class="art-glow" d="M88 20 L150 6 L150 34 Z" fill="var(--gold)" />
+                  <circle class="art-stroke" cx="80" cy="20" r="3.4" fill="var(--gold)" />
+                  <path class="art-stroke" d="M75 24 H85 L88 53 H72 L75 24 Z" stroke="var(--gold)" stroke-width="1.2" stroke-linejoin="round" />
+                  <path class="art-stroke" d="M73 24 H87" stroke="var(--gold)" stroke-width="1.2" stroke-linecap="round" />
+                  <path class="art-stroke" d="M76 16 C76 13 84 13 84 16 L85 24 H75 L76 16 Z" stroke="var(--gold)" stroke-width="1.1" />
+                  <path d="M52 55 Q80 51 108 55" stroke="var(--gold)" stroke-width="1" stroke-linecap="round" opacity="0.65" />
+                  <path d="M62 60 Q80 57 98 60" stroke="var(--gold)" stroke-width="0.9" stroke-linecap="round" opacity="0.45" />
+                </svg>
+              </div>
+
+              <div class="max-w-lg mx-auto text-center font-display italic text-[1.22rem] sm:text-[1.35rem] leading-[1.8] space-y-5 text-[var(--text-ink)]">
+                <p>À Ester, <span class="magic-phrase" onclick="triggerArt('artP2', event, 'gold', this)">meu farol</span>.</p>
+
+                <p>À mulher que, mesmo sem saber, sempre foi parte dos meus caminhos, dos meus sonhos e de tantas páginas da minha história.</p>
+
+                <p>Se um dia a vida me conceder o privilégio de escrever os capítulos mais bonitos que ainda estão por vir, espero que você esteja em todos eles. Que a sua luz continue sendo uma das coisas mais bonitas que meus olhos terão a sorte de contemplar e que, finalmente, possamos descobrir como é bonito não apenas encontrar o caminho um do outro, mas percorrê-lo juntos.</p>
+
+                <p>Porque existem luzes que a distância não apaga, o tempo não substitui e nenhuma outra consegue reproduzir.</p>
+
+                <p>E você, Ester, sempre será a minha.</p>
+
+                <p class="text-[var(--rose)] pt-2">Para você, com amor, em todas as páginas que ainda nos esperam. ❤️</p>
+              </div>
+            </section>
+
+            <div class="page-divider" aria-hidden="true"><span class="text-xs">✦</span></div>
+
+            <!-- PÁGINA 3: CAPÍTULO I -->
+            <section class="book-page" data-page="3">
+              <div class="text-center mb-7">
+                <p class="font-ui text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-[var(--text-muted)]">
+                  Capítulo I
+                </p>
+                <h2 class="font-display text-[1.85rem] sm:text-[2.15rem] font-medium text-[var(--gold)] mt-1 leading-tight">
+                  O Destino Nos Trouxe de Volta
+                </h2>
+
+                <!-- Arte SVG interativa: dois caminhos se encontrando numa estrela -->
+                <svg id="artP3" viewBox="0 0 160 64" class="page-art w-32 h-14 mx-auto mt-3" fill="none" xmlns="http://www.w3.org/2000/svg" role="button" tabindex="0" aria-label="Ilustração de dois caminhos se encontrando" onclick="triggerArt('artP3', event, 'gold')">
+                  <circle class="art-glow" cx="80" cy="26" r="18" fill="var(--gold-soft)" />
+                  <path class="art-stroke" d="M18 52 C44 50, 62 38, 80 26 C98 38, 116 50, 142 52" stroke="var(--gold)" stroke-width="1.2" stroke-linecap="round" />
+                  <path class="art-stroke" d="M26 44 C50 42, 64 34, 80 26 C96 34, 110 42, 134 44" stroke="var(--rose)" stroke-width="1.05" stroke-linecap="round" opacity="0.72" />
+                  <path class="art-stroke" d="M80 8 L83 22 L97 26 L83 30 L80 44 L77 30 L63 26 L77 22 Z" stroke="var(--gold)" stroke-width="1.15" fill="var(--gold-soft)" />
+                </svg>
+              </div>
+
+              <p class="book-p">Se alguém me perguntasse, no começo deste ano, o que eu esperava de 2026, tenho certeza de que você não estaria entre as minhas respostas. Eu reclamei tanto desse ano que nem imaginava que ele ainda guardava uma das maiores reviravoltas da minha vida.</p>
+
+              <p class="book-p">Entre tantos dias difíceis, tantas mudanças e tudo aquilo que achei que não sairia como eu gostaria, a vida encontrou uma maneira de colocar você novamente no meu caminho. Talvez não exatamente como eu imaginava, talvez ainda não oficialmente como eu gostaria, mas você voltou. E que bom que voltou!</p>
+
+              <p class="book-p">É curioso pensar em tudo que já vivemos. A distância, as conversas, os desencontros, os términos, todo esse tempo em que a vida seguiu caminhos diferentes para cada um de nós. E, de alguma maneira, aqui estamos. Não quero olhar para isso como uma coincidência ou só uma chance de matar a saudade. Quero enxergar a possibilidade de fazer diferente, de amadurecer e de construir aquilo que um dia não conseguimos.</p>
+
+              <p class="book-p">Às vezes a gente deseja tanto uma coisa que não entende por que ela ainda não aconteceu. Insiste, questiona, tenta antecipar os planos de Deus, e depois percebe que algumas histórias precisam de tempo, até de caminhos separados, para que as pessoas entendam o valor de caminharem juntas.</p>
+            </section>
+
+            <div class="page-divider" aria-hidden="true"><span class="text-xs">✦</span></div>
+
+            <!-- PÁGINA 4: O QUE A DISTÂNCIA NOS ENSINOU -->
+            <section class="book-page" data-page="4">
+              <div class="text-center mb-7">
+                <h2 class="font-display text-[1.85rem] sm:text-[2.15rem] font-medium text-[var(--gold)] leading-tight">
+                  O Que a Distância Nos Ensinou
+                </h2>
+
+                <!-- Arte SVG interativa: lua crescente e estrelas -->
+                <svg id="artP4" viewBox="0 0 160 64" class="page-art w-32 h-14 mx-auto mt-3" fill="none" xmlns="http://www.w3.org/2000/svg" role="button" tabindex="0" aria-label="Ilustração de lua crescente e estrelas" onclick="triggerArt('artP4', event, 'stars')">
+                  <path class="art-stroke" d="M84 14 A11 11 0 1 0 95 28 A8.8 8.8 0 1 1 84 14 Z" stroke="var(--gold)" stroke-width="1.2" fill="var(--gold-soft)" />
+                  <circle class="art-glow" cx="38" cy="24" r="2.2" fill="var(--gold)" />
+                  <circle class="art-glow" cx="122" cy="22" r="2.2" fill="var(--gold)" />
+                  <circle class="art-glow" cx="56" cy="36" r="1.6" fill="var(--rose)" />
+                  <circle class="art-glow" cx="108" cy="35" r="1.6" fill="var(--rose)" />
+                  <path class="art-stroke" d="M22 50 Q80 45 138 50" stroke="var(--gold)" stroke-width="1.05" stroke-linecap="round" />
+                  <path d="M40 56 Q80 53 120 56" stroke="var(--gold)" stroke-width="0.85" stroke-linecap="round" opacity="0.5" />
+                </svg>
+              </div>
+
+              <p class="book-p">Durante o tempo em que estivemos separados, a saudade parecia apenas um silêncio difícil de explicar. Hoje, olhando com mais calma, percebo que os caminhos diferentes também nos trouxeram clareza e aprendizados que talvez não tivéssemos alcançado de outro jeito.</p>
+
+              <p class="book-p">A distância nos ensinou a olhar para dentro, a valorizar o que realmente importa e a entender o peso das nossas escolhas. Não olho para aquele período com mágoa nem com vontade de cobrar o passado, mas com a maturidade de quem sabe que crescer faz parte da história.</p>
+
+              <p class="book-p">Reencontrar você depois de tudo não significa tentar repetir o que já passou. Significa receber a chance real de construir algo novo, com mais consciência, cuidado e presença.</p>
+            </section>
+
+            <div class="page-divider" aria-hidden="true"><span class="text-xs">✦</span></div>
+
+            <!-- PÁGINA 5: CAPÍTULO II -->
+            <section class="book-page" data-page="5">
+              <div class="text-center mb-7">
+                <p class="font-ui text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-[var(--text-muted)]">
+                  Capítulo II
+                </p>
+                <h2 class="font-display text-[1.85rem] sm:text-[2.15rem] font-medium text-[var(--gold)] mt-1 leading-tight">
+                  Um Novo Começo
+                </h2>
+
+                <!-- Arte SVG interativa: amanhecer no horizonte -->
+                <svg id="artP5" viewBox="0 0 160 64" class="page-art w-32 h-14 mx-auto mt-3" fill="none" xmlns="http://www.w3.org/2000/svg" role="button" tabindex="0" aria-label="Ilustração de amanhecer interativa" onclick="triggerArt('artP5', event, 'gold')">
+                  <path class="art-glow" d="M80 10 V19 M50 20 L57 27 M110 20 L103 27 M36 37 H46 M114 37 H124" stroke="var(--gold)" stroke-width="1.3" stroke-linecap="round" />
+                  <path class="art-stroke" d="M58 46 A22 22 0 0 1 102 46" stroke="var(--gold)" stroke-width="1.3" fill="var(--gold-soft)" />
+                  <path class="art-stroke" d="M24 46 H136" stroke="var(--gold)" stroke-width="1.1" stroke-linecap="round" />
+                  <path class="art-stroke" d="M44 53 H116" stroke="var(--rose)" stroke-width="0.95" stroke-linecap="round" opacity="0.65" />
+                </svg>
+              </div>
+
+              <p class="book-p">Talvez você ainda se lembre do Gustavo por quem se apaixonou lá atrás. Mas quero que, daqui para frente, conheça um homem que está trabalhando para ser melhor. A terapia tem me feito olhar para mim de um jeito que antes eu não conseguia: reconhecer minhas dificuldades, entender minhas emoções, lidar com minhas inseguranças e assumir responsabilidades que talvez eu nem percebesse.</p>
+
+              <p class="book-p">Não quero usar isso como justificativa para os erros que cometi, nem prometer uma versão perfeita de mim. O homem que fui não foi suficiente para fazer você ficar. Não digo isso para apagar o que tivemos, mas porque amar também é entender onde a gente falhou e ter coragem de mudar. Não posso mudar o passado, mas posso fazer diferente daqui para frente.</p>
+
+              <p class="book-p">Quero que minhas atitudes mostrem aquilo que tantas vezes minhas palavras tentaram explicar. Quero transmitir segurança, confiança, proteção e amor. Quero ser aquele com quem você possa descansar o coração, baixar a guarda, tirar a armadura e simplesmente ser você, sem precisar ser forte o tempo inteiro.</p>
+
+              <p class="book-p">Ester, você merece uma vida bonita, cheia de paz, amor e conquistas. Merece ser cuidada sem precisar pedir, valorizada sem precisar cobrar e receber carinho sem precisar implorar. Quero aplaudir suas vitórias como se fossem minhas, incentivar seus sonhos e lembrar você da mulher incrível que é, principalmente nos dias em que você mesma esquecer.</p>
+            </section>
+
+            <div class="page-divider" aria-hidden="true"><span class="text-xs">✦</span></div>
+
+            <!-- PÁGINA 6: QUEM É VOCÊ, ESTER? -->
+            <section class="book-page" data-page="6">
+              <div class="text-center mb-7">
+                <h2 class="font-display text-[1.85rem] sm:text-[2.15rem] font-medium text-[var(--gold)] leading-tight">
+                  Quem É Você, Ester?
+                </h2>
+
+                <!-- Arte SVG interativa: flor botânica minimalista -->
+                <svg id="artP6" viewBox="0 0 160 66" class="page-art w-32 h-14 mx-auto mt-3" fill="none" xmlns="http://www.w3.org/2000/svg" role="button" tabindex="0" aria-label="Ilustração botânica interativa" onclick="triggerArt('artP6', event, 'petals')">
+                  <circle class="art-glow" cx="80" cy="24" r="16" fill="var(--rose-soft)" />
+                  <path class="art-stroke" d="M80 33 C72 28, 70 18, 80 12 C90 18, 88 28, 80 33 Z" stroke="var(--rose)" stroke-width="1.25" />
+                  <path class="art-stroke" d="M80 33 C66 32, 62 20, 72 16" stroke="var(--gold)" stroke-width="1.15" stroke-linecap="round" />
+                  <path class="art-stroke" d="M80 33 C94 32, 98 20, 88 16" stroke="var(--gold)" stroke-width="1.15" stroke-linecap="round" />
+                  <path class="art-stroke" d="M80 33 V56" stroke="var(--gold)" stroke-width="1.15" stroke-linecap="round" />
+                  <path class="art-stroke" d="M80 46 C72 45, 68 41, 66 37 C72 37, 77 40, 80 46 Z" stroke="var(--gold)" stroke-width="1.05" />
+                  <path class="art-stroke" d="M80 49 C88 48, 92 44, 94 40 C88 40, 83 43, 80 49 Z" stroke="var(--gold)" stroke-width="1.05" />
+                </svg>
+              </div>
+
+              <p class="book-p">Antes mesmo de qualquer plano para o futuro, existe uma verdade simples que eu quero deixar registrada aqui: o que sinto por você nasce da admiração profunda pela mulher que você é.</p>
+
+              <div class="mt-6">
+                <h3 class="font-display italic text-lg sm:text-xl text-[var(--rose)] text-center mb-4">
+                  Detalhes que fazem de você quem você é
+                </h3>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="detail-card">
+                    <h4 class="font-display text-base sm:text-lg font-semibold text-[var(--gold)]">
+                      Seu sorriso e seu jeito de olhar
+                    </h4>
+                    <p class="font-body text-sm text-[var(--text-ink)]/90 mt-1 leading-relaxed">
+                      Não é apenas sobre a beleza do seu sorriso, mas sobre o que ele provoca em mim. O jeito como seu olhar consegue dizer tanta coisa sem precisar de palavras e como, às vezes, basta ver você sorrindo para um dia comum ganhar outro significado.
+                    </p>
+                  </div>
+
+                  <div class="detail-card">
+                    <h4 class="font-display text-base sm:text-lg font-semibold text-[var(--gold)]">
+                      Sua força e sua sensibilidade
+                    </h4>
+                    <p class="font-body text-sm text-[var(--text-ink)]/90 mt-1 leading-relaxed">
+                      Admiro a mulher que você é, a força que demonstra para enfrentar suas próprias batalhas e a sensibilidade que existe por trás dela. Mas quero que saiba que, comigo, você não precisa provar sua força o tempo inteiro. Também quero ser alguém com quem você possa baixar a guarda, dividir suas preocupações e simplesmente descansar.
+                    </p>
+                  </div>
+
+                  <div class="detail-card">
+                    <h4 class="font-display text-base sm:text-lg font-semibold text-[var(--gold)]">
+                      A maneira como você cuida das pessoas
+                    </h4>
+                    <p class="font-body text-sm text-[var(--text-ink)]/90 mt-1 leading-relaxed">
+                      Gosto de perceber que seu carinho não está apenas nas grandes demonstrações, mas principalmente na atenção que dedica às pessoas e nos pequenos gestos que, muitas vezes, passam despercebidos. É bonito ver como você consegue fazer alguém se sentir importante sem precisar fazer nada extraordinário.
+                    </p>
+                  </div>
+
+                  <div class="detail-card">
+                    <h4 class="font-display text-base sm:text-lg font-semibold text-[var(--gold)]">
+                      Suas manias e pequenos detalhes
+                    </h4>
+                    <p class="font-body text-sm text-[var(--text-ink)]/90 mt-1 leading-relaxed">
+                      Até suas manias têm um lugar especial no meu carinho por você. Sua capacidade quase profissional de dormir por horas, seu amor por Harry Potter e Lilo &amp; Stitch, e essa sua nova versão fitness que parece ter decidido mudar de vida (vamos acompanhar até quando 😂). Gosto dessas particularidades que fazem você ser exatamente quem é. Afinal, quero conhecer não só suas qualidades mais bonitas, mas também suas esquisitices, seus gostos peculiares e todas essas pequenas coisas que me fazem sorrir quando penso em você.
+                    </p>
+                  </div>
+
+                  <div class="detail-card sm:col-span-2">
+                    <h4 class="font-display text-base sm:text-lg font-semibold text-[var(--gold)]">
+                      Os sonhos que moram no seu coração
+                    </h4>
+                    <p class="font-body text-sm text-[var(--text-ink)]/90 mt-1 leading-relaxed">
+                      Quero conhecer cada sonho que você ainda guarda, inclusive aqueles que talvez tenha deixado para depois ou ainda não tenha contado a ninguém. Quero torcer por você, acompanhar suas conquistas e estar ao seu lado enquanto transforma seus planos em realidade. E espero que, entre tantos sonhos seus, a gente também consiga realizar muitos dos nossos.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <div class="page-divider" aria-hidden="true"><span class="text-xs">✦</span></div>
+
+            <!-- PÁGINA 7: O QUE SINTO POR VOCÊ HOJE -->
+            <section class="book-page" data-page="7">
+              <div class="text-center mb-7">
+                <h2 class="font-display text-[1.85rem] sm:text-[2.15rem] font-medium text-[var(--gold)] leading-tight">
+                  O Que Sinto Por Você Hoje
+                </h2>
+
+                <!-- Arte SVG interativa: dois corações entrelaçados -->
+                <svg id="artP7" viewBox="0 0 160 64" class="page-art w-32 h-14 mx-auto mt-3" fill="none" xmlns="http://www.w3.org/2000/svg" role="button" tabindex="0" aria-label="Ilustração de dois corações entrelaçados" onclick="triggerArt('artP7', event, 'hearts')">
+                  <circle class="art-glow" cx="80" cy="32" r="20" fill="var(--rose-soft)" />
+                  <path class="art-stroke" d="M68 26 C68 20, 59 18, 55 23 C51 28, 54 36, 68 46 C82 36, 85 28, 81 23 C77 18, 68 20, 68 26 Z" stroke="var(--gold)" stroke-width="1.2" />
+                  <path class="art-stroke" d="M92 26 C92 20, 83 18, 79 23 C75 28, 78 36, 92 46 C106 36, 109 28, 105 23 C101 18, 92 20, 92 26 Z" stroke="var(--rose)" stroke-width="1.2" />
+                  <circle class="art-glow" cx="80" cy="14" r="1.6" fill="var(--gold)" />
+                </svg>
+              </div>
+
+              <p class="book-p">É fácil deixar o pensamento correr só para o que já passou ou para o que ainda vai acontecer, mas eu também quero parar um instante para valorizar o presente.</p>
+
+              <p class="book-p">Tem sido bom demais ter você novamente por perto. Reencontrar o ritmo das nossas conversas, sorrir sem perceber quando chega uma mensagem sua e sentir a leveza de dividir o dia a dia outra vez.</p>
+
+              <p class="book-p">Hoje eu sinto uma paz diferente quando penso em nós. Não é pressa nem ansiedade, é a gratidão sincera de estar vivendo uma nova oportunidade agora, de coração aberto, valorizando cada passo que estamos construindo juntos.</p>
+            </section>
+
+            <div class="page-divider" aria-hidden="true"><span class="text-xs">✦</span></div>
+
+            <!-- PÁGINA 8: CAPÍTULO III -->
+            <section class="book-page" data-page="8">
+              <div class="text-center mb-7">
+                <p class="font-ui text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-[var(--text-muted)]">
+                  Capítulo III
+                </p>
+                <h2 class="font-display text-[1.85rem] sm:text-[2.15rem] font-medium text-[var(--gold)] mt-1 leading-tight">
+                  Escolher Você, Mesmo Que...
+                </h2>
+
+                <!-- Arte SVG interativa: laço infinito dourado -->
+                <svg id="artP8" viewBox="0 0 160 62" class="page-art w-32 h-14 mx-auto mt-3" fill="none" xmlns="http://www.w3.org/2000/svg" role="button" tabindex="0" aria-label="Ilustração do símbolo do infinito" onclick="triggerArt('artP8', event, 'hearts')">
+                  <path class="art-glow" d="M36 31 C36 16, 64 16, 80 31 C96 46, 124 46, 124 31 C124 16, 96 16, 80 31 C64 46, 36 46, 36 31 Z" stroke="var(--gold)" stroke-width="3.2" />
+                  <path class="art-stroke" d="M36 31 C36 16, 64 16, 80 31 C96 46, 124 46, 124 31 C124 16, 96 16, 80 31 C64 46, 36 46, 36 31 Z" stroke="var(--gold)" stroke-width="1.3" />
+                  <path class="art-stroke" d="M80 28 C80 26, 76.5 25, 75.5 27 C74.5 29, 75.5 32, 80 35.5 C84.5 32, 85.5 29, 84.5 27 C83.5 25, 80 26, 80 28 Z" fill="var(--rose)" />
+                </svg>
+              </div>
+
+              <p class="book-p">Não vou prometer que nunca vamos discordar ou que todos os dias serão maravilhosos. Vamos ter dias bons e ruins, vamos ficar cansados, perder a paciência e talvez discutir por coisas pequenas. Quero aprender a conversar em vez de me fechar, a compreender em vez de só reagir e a escolher o nosso amor em vez do orgulho.</p>
+
+              <p class="book-p font-display italic text-[1.35rem] sm:text-[1.52rem] leading-[1.55] text-[var(--rose)] my-6 pl-4 border-l-2 border-[var(--gold)]">
+                Porque você não é o meu “e se...”. Você é o meu <span class="magic-phrase" onclick="triggerArt('artP8', event, 'hearts', this)">“mesmo que...”</span>.
+              </p>
+
+              <p class="book-p">Mesmo que a vida não siga o roteiro que planejamos, mesmo que apareçam dificuldades, mesmo nos dias em que a gente não souber muito bem o que fazer, é você que eu quero escolher.</p>
+            </section>
+
+            <div class="page-divider" aria-hidden="true"><span class="text-xs">✦</span></div>
+
+            <!-- PÁGINA 9: CAPÍTULO IV -->
+            <section class="book-page" data-page="9">
+              <div class="text-center mb-7">
+                <p class="font-ui text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-[var(--text-muted)]">
+                  Capítulo IV
+                </p>
+                <h2 class="font-display text-[1.85rem] sm:text-[2.15rem] font-medium text-[var(--gold)] mt-1 leading-tight">
+                  Tudo Aquilo Que Ainda Vamos Viver
+                </h2>
+
+                <!-- Arte SVG interativa: lar e duas alianças entrelaçadas -->
+                <svg id="artP9" viewBox="0 0 160 66" class="page-art w-32 h-14 mx-auto mt-3" fill="none" xmlns="http://www.w3.org/2000/svg" role="button" tabindex="0" aria-label="Ilustração de lar e alianças interativa" onclick="triggerArt('artP9', event, 'gold')">
+                  <rect class="art-glow" x="74" y="25" width="12" height="10" rx="1.5" fill="var(--gold)" />
+                  <path class="art-stroke" d="M46 33 L80 10 L114 33" stroke="var(--gold)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+                  <path class="art-stroke" d="M56 29 V54 H104 V29" stroke="var(--gold)" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle class="art-stroke" cx="75" cy="43" r="6" stroke="var(--gold)" stroke-width="1.2" />
+                  <circle class="art-stroke" cx="85" cy="43" r="6" stroke="var(--rose)" stroke-width="1.2" />
+                  <path d="M38 54 H122" stroke="var(--gold)" stroke-width="0.9" stroke-linecap="round" opacity="0.55" />
+                </svg>
+              </div>
+
+              <p class="book-p">E eu sonho, viu? Sonho com nossas viagens, nossas conversas intermináveis, nossos domingos preguiçosos, nosso café da manhã juntos, nossas danças desajeitadas na cozinha e aquele abraço depois de um dia cansativo de trabalho. Sonho em colocar uma aliança no seu dedo, ver você vestida de noiva, construir nosso lar, ter nosso filho e acompanhar cada primeiro passo, cada descoberta, cada aniversário. Uma casa cheia de histórias, risadas e bagunça de criança.</p>
+
+              <p class="book-p">Não me importa se essa vida será perfeita. Quero que seja longa. Longa o suficiente para vermos nossos filhos construírem as próprias famílias e voltarem para casa. Longa o suficiente para sentarmos na varanda, olharmos para trás e percebermos que valeu a pena. Quero chegar à velhice e continuar procurando você com os olhos quando entrar em algum lugar, querendo contar as novidades do meu dia, achando graça das suas manias.</p>
+
+              <p class="book-p">Não quero amar apenas a Ester por quem me apaixonei no passado. Quero amar a Ester de hoje, a de amanhã e cada nova versão sua que o tempo ainda vai me apresentar.</p>
+            </section>
+
+            <div class="page-divider" aria-hidden="true"><span class="text-xs">✦</span></div>
+
+            <!-- PÁGINA 10: CAPÍTULO V -->
+            <section class="book-page" data-page="10">
+              <div class="text-center mb-7">
+                <p class="font-ui text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-[var(--text-muted)]">
+                  Capítulo V
+                </p>
+                <h2 class="font-display text-[1.85rem] sm:text-[2.15rem] font-medium text-[var(--gold)] mt-1 leading-tight">
+                  Um Cordão de Três Dobras
+                </h2>
+
+                <!-- Arte SVG interativa: cordão de três dobras -->
+                <svg id="artP10" viewBox="0 0 210 38" class="page-art w-44 sm:w-52 h-10 mx-auto mt-3.5" fill="none" xmlns="http://www.w3.org/2000/svg" role="button" tabindex="0" aria-label="Ilustração do cordão de três dobras" onclick="triggerCord(event)">
+                  <path id="strand1" class="cord-strand" d="M10 19 C32 5, 56 33, 78 19 C100 5, 124 33, 146 19 C168 5, 186 28, 200 19" stroke="var(--gold)" stroke-width="1.4" stroke-linecap="round" opacity="0.88" />
+                  <path id="strand2" class="cord-strand" d="M10 19 C32 33, 56 5, 78 19 C100 33, 124 5, 146 19 C168 33, 186 10, 200 19" stroke="var(--gold)" stroke-width="1.2" stroke-linecap="round" opacity="0.58" />
+                  <path id="strand3" class="cord-strand" d="M10 19 C34 19, 54 11, 78 19 C102 27, 122 11, 146 19 C170 27, 184 19, 200 19" stroke="var(--rose)" stroke-width="1.2" stroke-linecap="round" opacity="0.8" />
+                </svg>
+              </div>
+
+              <blockquote class="my-6 py-4 px-5 rounded-xl border border-[var(--border-frame)] bg-[var(--gold-soft)] text-center">
+                <p class="font-display italic text-[1.32rem] sm:text-[1.46rem] leading-snug text-[var(--text-ink)]">
+                  “<span class="magic-phrase" onclick="triggerCord(event, this)">Um cordão de três dobras não se rompe com facilidade</span>” (Eclesiastes 4:12).
+                </p>
+              </blockquote>
+
+              <p class="book-p">Tem um versículo que representa o que desejo para nós: “Um cordão de três dobras não se rompe com facilidade” (Eclesiastes 4:12). Que sejamos assim: eu, você e Deus. Que Ele esteja no centro das nossas decisões, nos dê sabedoria para lidar com nossas diferenças e paciência para atravessar os momentos difíceis.</p>
+
+              <p class="book-p">Quero construir com você uma família fundamentada na fé, no amor, no respeito e na presença de Deus. Hoje entendo melhor que existem coisas que acontecem no tempo certo e que nem sempre conseguimos compreender os caminhos enquanto estamos percorrendo, mas tudo faz sentido quando olhamos com gratidão para onde chegamos.</p>
+            </section>
+
+            <div class="page-divider" aria-hidden="true"><span class="text-xs">✦</span></div>
+
+            <!-- PÁGINA 11: ENCERRAMENTO -->
+            <section class="book-page" data-page="11">
+              <div class="text-center mb-7">
+                <p class="font-ui text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-[var(--rose)]">
+                  Encerramento
+                </p>
+                <h2 class="font-display text-[1.8rem] sm:text-[2.1rem] font-medium text-[var(--gold)] mt-1 leading-tight">
+                  Uma Última Página Para o Começo de Tudo
+                </h2>
+
+                <!-- Arte SVG interativa: constelação dourada -->
+                <svg id="artP11" viewBox="0 0 160 64" class="page-art w-32 h-14 mx-auto mt-3" fill="none" xmlns="http://www.w3.org/2000/svg" role="button" tabindex="0" aria-label="Ilustração de constelação interativa" onclick="triggerMultiverse(this)">
+                  <ellipse class="art-glow" cx="80" cy="32" rx="48" ry="15" transform="rotate(-14 80 32)" stroke="var(--gold)" stroke-width="1.15" />
+                  <ellipse class="art-stroke" cx="80" cy="32" rx="34" ry="11" transform="rotate(16 80 32)" stroke="var(--rose)" stroke-width="1.05" opacity="0.72" />
+                  <path class="art-stroke" d="M80 18 L82.5 28.5 L93 31 L82.5 33.5 L80 44 L77.5 33.5 L67 31 L77.5 28.5 Z" stroke="var(--gold)" stroke-width="1.15" fill="var(--gold-soft)" />
+                  <circle class="art-glow" cx="38" cy="24" r="2" fill="var(--gold)" />
+                  <circle class="art-glow" cx="122" cy="38" r="2" fill="var(--gold)" />
+                </svg>
+              </div>
+
+              <p class="book-p">E você pode até não entender a referência, mas eu julguei o Steve Rogers e, pensando bem, também <span class="magic-phrase" onclick="triggerMultiverse(this)">bagunçaria o multiverso inteiro</span> para viver ao seu lado.</p>
+
+              <p class="book-p">Se algum dia você duvidar do tamanho do meu amor, lembre-se de que eu me apaixonei por você muito antes de poder sequer te beijar. E aquele sentimento não ficou preso no passado. Ele amadureceu e encontrou um Gustavo que agora entende melhor o valor de cuidar daquilo que ama.</p>
+
+              <p class="book-p">Não vou esconder: estou doido para que 2027 seja o ano da nossa volta, agora de verdade. E, se depender de mim, essa será a última virada de ano em que vou precisar imaginar você ao meu lado.</p>
+
+              <p class="book-p">Você é minha maior sorte e a melhor reviravolta que 2026 poderia ter me dado. Obrigado por ter voltado.</p>
+
+              <p class="font-display text-[1.6rem] sm:text-[1.85rem] leading-[1.35] text-[var(--rose)] mt-7 mb-3">
+                Feliz Ano-Novo, meu amor!
+              </p>
+
+              <p class="book-p">Eu te amo ontem, hoje e em todos os dias que ainda estão por vir. ❤️</p>
+            </section>
+
+            <div class="page-divider" aria-hidden="true"><span class="text-xs">✦</span></div>
+
+            <!-- PÁGINA 12: EPÍLOGO -->
+            <section class="book-page" data-page="12">
+              <div class="py-3 sm:py-6 text-center flex flex-col items-center">
+                <p class="font-ui text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-[var(--gold)]">
+                  Epílogo
+                </p>
+                <h2 class="font-display text-[1.8rem] sm:text-[2.1rem] font-medium text-[var(--gold)] mt-1 mb-4 leading-tight">
+                  O Começo de Uma Vida Inteira
+                </h2>
+
+                <!-- Arte SVG interativa: pena clássica traçando linha dourada -->
+                <svg id="artP12" viewBox="0 0 180 72" class="page-art w-36 h-16 mb-5" fill="none" xmlns="http://www.w3.org/2000/svg" role="button" tabindex="0" aria-label="Ilustração de pena desenhando linha dourada" onclick="triggerArt('artP12', event, 'gold')">
+                  <path class="art-stroke" d="M24 54 Q57 44 90 54 Q123 44 156 54" stroke="var(--gold)" stroke-width="1.2" stroke-linecap="round" />
+                  <path class="art-glow" d="M34 45 Q66 39 94 46" stroke="var(--gold)" stroke-width="1.6" stroke-linecap="round" />
+                  <path class="art-stroke" d="M104 42 C106 26, 118 13, 134 10 C131 24, 120 36, 104 42 Z" stroke="var(--gold)" stroke-width="1.2" fill="var(--gold-soft)" />
+                  <path class="art-stroke" d="M98 46 L128 16" stroke="var(--gold)" stroke-width="1.05" stroke-linecap="round" />
+                </svg>
+
+                <div class="max-w-lg mx-auto space-y-5 text-center">
+                  <p class="book-p mb-0">
+                    Ester, se existe algo que desejo para nós, é que um dia possamos olhar para trás, lembrar de tudo o que nos trouxe até aqui e sorrir por não termos deixado essa história terminar onde ela quase terminou. Que ainda tenhamos muitos anos, sonhos e motivos para agradecer por termos nos encontrado novamente.
+                  </p>
+                  <p class="book-p mb-0">
+                    Porque, de todas as coisas que a vida ainda pode me proporcionar, poucas me fariam tão feliz quanto a oportunidade de viver tudo isso ao seu lado.
+                  </p>
+                  <p class="font-display italic text-[1.35rem] sm:text-[1.52rem] leading-[1.6] text-[var(--rose)] pt-1">
+                    Que o nosso reencontro seja apenas o começo de uma vida inteira juntos.
+                  </p>
+                </div>
+
+                <div class="mt-9 mb-8 text-center">
+                  <p class="font-display italic text-[1.25rem] sm:text-[1.4rem] text-[var(--rose)] leading-tight">
+                    Do amor da sua vida,
+                  </p>
+                  <p class="font-script text-[2.95rem] sm:text-[3.4rem] text-[var(--gold)] leading-none mt-1.5">
+                    Gustavo
+                  </p>
+                </div>
+
+                <div class="final-actions mt-2">
+                  <button type="button" onclick="celebrate2027()" class="btn-primary-gold final-btn font-ui">
+                    Celebrar 2027 ✨
+                  </button>
+                  <button type="button" onclick="goToPage(1)" class="pill-btn final-btn font-ui">
+                    ↺ Voltar ao início
+                  </button>
+                  <button type="button" onclick="closeBook()" class="pill-btn final-btn font-ui">
+                    Fechar livro
+                  </button>
+                </div>
+              </div>
+            </section>
+
+          </main>
+        </div>
+
+        <!-- Rodapé de navegação no modo Por Páginas -->
+        <nav id="pageNav" class="mt-8 pt-5 border-t border-[var(--border-frame)]" aria-label="Navegação entre páginas">
+          <div class="flex items-center justify-between gap-2">
+            <button
+              id="prevBtn"
+              type="button"
+              onclick="handlePrev()"
+              class="pill-btn font-ui px-3.5 sm:px-4 py-2 text-xs whitespace-nowrap"
+            >
+              &larr; Anterior
+            </button>
+
+            <span id="pageCounter" class="font-ui text-[11px] uppercase tracking-wider text-[var(--text-muted)] text-center">
+              Página 1 de 12
+            </span>
+
+            <button
+              id="nextBtn"
+              type="button"
+              onclick="handleNext()"
+              class="pill-btn font-ui px-3.5 sm:px-4 py-2 text-xs whitespace-nowrap"
+            >
+              Próxima &rarr;
+            </button>
+          </div>
+        </nav>
+      </article>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       ESTADO E ELEMENTOS PRINCIPAIS
+       ===================================================================== */
+    const TOTAL_PAGES = 12;
+    let currentPage = 1;
+    let readMode = 'pages'; // 'pages' | 'full'
+    let isLightTheme = false;
+    let isBookOpen = false;
+    let isTocOpen = false;
+    let isTurning = false;
+
+    const coverScreen = document.getElementById('cover-screen');
+    const coverCard = document.getElementById('coverCard');
+    const bookReader = document.getElementById('book-reader');
+    const bookContent = document.getElementById('book-content');
+    const pageNav = document.getElementById('pageNav');
+    const pageCounter = document.getElementById('pageCounter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const modeBtn = document.getElementById('modeBtn');
+    const themeBtn = document.getElementById('themeBtn');
+    const progressFill = document.getElementById('progressFill');
+    const tocDrawer = document.getElementById('tocDrawer');
+    const tocBtn = document.getElementById('tocBtn');
+    const pageEls = Array.from(document.querySelectorAll('#book-content .book-page'));
+    const tocItems = Array.from(document.querySelectorAll('#tocDrawer .toc-item'));
+
+    /* =====================================================================
+       ABRIR E FECHAR O LIVRO (SEM TELA VAZIA)
+       ===================================================================== */
+    function openBook() {
+      // Exibe o leitor já com a Página 1 ativa no topo antes da capa girar
+      currentPage = 1;
+      syncPageUI();
+      bookReader.style.display = 'flex';
+      window.scrollTo(0, 0);
+
+      // Dispara brilho dourado e abertura 3D pela lombada esquerda
+      spawnGoldBurst(window.innerWidth / 2, window.innerHeight * 0.65, 36);
+      coverCard.classList.add('opening');
+      isBookOpen = true;
+
+      setTimeout(() => {
+        coverScreen.style.display = 'none';
+      }, 700);
+    }
+
+    function closeBook() {
+      toggleToc(false);
+      isBookOpen = false;
+
+      // Recoloca a capa em 3D e fecha suavemente
+      coverScreen.style.display = 'flex';
+      coverCard.classList.add('opening');
+
+      requestAnimationFrame(() => {
+        void coverCard.offsetWidth;
+        coverCard.classList.remove('opening');
+      });
+
+      setTimeout(() => {
+        bookReader.style.display = 'none';
+        window.scrollTo(0, 0);
+      }, 650);
+    }
+
+    /* =====================================================================
+       NAVEGAÇÃO E VIRADA 3D DE PÁGINAS
+       ===================================================================== */
+    function syncPageUI() {
+      pageEls.forEach((el) => {
+        const num = Number(el.getAttribute('data-page'));
+        el.classList.toggle('active', num === currentPage);
+      });
+
+      tocItems.forEach((item) => {
+        const num = Number(item.getAttribute('data-toc'));
+        item.classList.toggle('bg-[var(--gold-soft)]', num === currentPage);
+        item.classList.toggle('text-[var(--gold)]', num === currentPage);
+      });
+
+      pageCounter.textContent = `Página ${currentPage} de ${TOTAL_PAGES}`;
+      prevBtn.innerHTML = currentPage === 1 ? '&larr; Capa' : '&larr; Anterior';
+
+      if (currentPage === TOTAL_PAGES) {
+        nextBtn.disabled = true;
+        nextBtn.style.opacity = '0.35';
+        nextBtn.style.pointerEvents = 'none';
+      } else {
+        nextBtn.disabled = false;
+        nextBtn.style.opacity = '1';
+        nextBtn.style.pointerEvents = 'auto';
+      }
+
+      updateProgress();
+    }
+
+    function turnToPage(targetPage) {
+      if (isTurning || targetPage === currentPage || targetPage < 1 || targetPage > TOTAL_PAGES) return;
+
+      const fromEl = pageEls[currentPage - 1];
+      const toEl = pageEls[targetPage - 1];
+      if (!fromEl || !toEl) return;
+
+      const goingNext = targetPage > currentPage;
+      isTurning = true;
+
+      if (goingNext) {
+        // Nova página já fica visível por baixo; página antiga gira em 3D para a esquerda
+        currentPage = targetPage;
+        syncPageUI();
+        fromEl.classList.add('turning-out');
+
+        requestAnimationFrame(() => {
+          void fromEl.offsetWidth;
+          fromEl.classList.add('turn-next-end');
+        });
+
+        setTimeout(() => {
+          fromEl.classList.remove('turning-out', 'turn-next-end');
+          isTurning = false;
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, 560);
+      } else {
+        // Página anterior entra desdobrando da esquerda sobre a atual
+        toEl.classList.add('turning-out', 'turn-prev-start');
+
+        requestAnimationFrame(() => {
+          void toEl.offsetWidth;
+          toEl.classList.remove('turn-prev-start');
+          toEl.classList.add('turn-prev-end');
+        });
+
+        setTimeout(() => {
+          currentPage = targetPage;
+          toEl.classList.remove('turning-out', 'turn-prev-end');
+          syncPageUI();
+          isTurning = false;
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, 560);
+      }
+    }
+
+    function handlePrev() {
+      if (isTurning) return;
+      if (currentPage === 1) {
+        closeBook();
+      } else {
+        turnToPage(currentPage - 1);
+      }
+    }
+
+    function handleNext() {
+      if (isTurning) return;
+      if (currentPage < TOTAL_PAGES) {
+        turnToPage(currentPage + 1);
+      }
+    }
+
+    function goToPage(num) {
+      if (readMode === 'full') {
+        currentPage = num;
+        toggleReadMode();
+        return;
+      }
+      turnToPage(num);
+    }
+
+    function jumpToPage(num) {
+      toggleToc(false);
+      if (readMode === 'full') {
+        const target = pageEls[num - 1];
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        turnToPage(num);
+      }
+    }
+
+    function toggleReadMode() {
+      toggleToc(false);
+      if (readMode === 'pages') {
+        readMode = 'full';
+        bookContent.classList.remove('mode-pages');
+        bookContent.classList.add('mode-full');
+        pageNav.style.display = 'none';
+        modeBtn.textContent = 'Por páginas';
+      } else {
+        readMode = 'pages';
+        bookContent.classList.remove('mode-full');
+        bookContent.classList.add('mode-pages');
+        pageNav.style.display = 'block';
+        modeBtn.textContent = 'Livro completo';
+        syncPageUI();
+      }
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleTheme() {
+      isLightTheme = !isLightTheme;
+      document.body.classList.toggle('theme-light', isLightTheme);
+      themeBtn.textContent = isLightTheme ? 'Noite' : 'Claro';
+    }
+
+    function toggleToc(force) {
+      isTocOpen = typeof force === 'boolean' ? force : !isTocOpen;
+      tocDrawer.classList.toggle('open', isTocOpen);
+      tocBtn.setAttribute('aria-expanded', String(isTocOpen));
+      tocBtn.classList.toggle('pill-gold', isTocOpen);
+    }
+
+    function updateProgress() {
+      if (readMode === 'pages') {
+        progressFill.style.width = `${(currentPage / TOTAL_PAGES) * 100}%`;
+      } else {
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - doc.clientHeight;
+        const pct = max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 100;
+        progressFill.style.width = `${pct}%`;
+      }
+    }
+
+    window.addEventListener('scroll', () => {
+      if (readMode === 'full' && isBookOpen) updateProgress();
+    }, { passive: true });
+
+    window.addEventListener('keydown', (e) => {
+      if (!isBookOpen) return;
+      if (e.key === 'Escape' && isTocOpen) {
+        toggleToc(false);
+        return;
+      }
+      if (readMode !== 'pages' || isTurning) return;
+      if (e.key === 'ArrowRight' && currentPage < TOTAL_PAGES) turnToPage(currentPage + 1);
+      if (e.key === 'ArrowLeft' && currentPage > 1) turnToPage(currentPage - 1);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!isTocOpen) return;
+      if (!tocDrawer.contains(e.target) && !tocBtn.contains(e.target)) {
+        toggleToc(false);
+      }
+    });
+
+    /* =====================================================================
+       INTERAÇÕES DAS 12 ARTES E FRASES
+       ===================================================================== */
+    function getOrigin(el, ev) {
+      if (ev && typeof ev.clientX === 'number' && ev.clientX > 0) {
+        return { x: ev.clientX, y: ev.clientY };
+      }
+      if (!el) return { x: cw / 2, y: ch / 2 };
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }
+
+    function glowPhrase(el) {
+      if (!el || !el.classList || !el.classList.contains('magic-phrase')) return;
+      el.classList.add('active-glow');
+      setTimeout(() => el.classList.remove('active-glow'), 1500);
+    }
+
+    function triggerArt(svgId, ev, kind, phraseEl) {
+      if (phraseEl) glowPhrase(phraseEl);
+      const svg = document.getElementById(svgId);
+      if (svg) {
+        svg.classList.add('lit');
+        setTimeout(() => svg.classList.remove('lit'), 2200);
+      }
+      const pt = getOrigin(phraseEl || svg, ev);
+
+      if (kind === 'hearts') {
+        spawnGoldBurst(pt.x, pt.y, 16);
+        spawnHearts(pt.x, pt.y, 10);
+      } else if (kind === 'petals') {
+        spawnPetals(pt.x, pt.y, 14);
+        spawnGoldBurst(pt.x, pt.y, 12);
+      } else if (kind === 'notes') {
+        spawnGoldBurst(pt.x, pt.y, 20);
+        spawnHearts(pt.x, pt.y, 5);
+      } else if (kind === 'stars') {
+        spawnGoldBurst(pt.x, pt.y, 22);
+        for (let i = 0; i < 5; i++) {
+          setTimeout(() => spawnShootingStar(), i * 140);
+        }
+      } else {
+        spawnGoldBurst(pt.x, pt.y, 24);
+      }
+    }
+
+    function triggerCord(ev, phraseEl) {
+      if (phraseEl) glowPhrase(phraseEl);
+      ['strand1', 'strand2', 'strand3'].forEach((id, idx) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        setTimeout(() => {
+          el.classList.add('lit-strand');
+          setTimeout(() => el.classList.remove('lit-strand'), 1700);
+        }, idx * 230);
+      });
+      const pt = getOrigin(phraseEl || document.getElementById('artP10'), ev);
+      spawnGoldBurst(pt.x, pt.y, 20);
+    }
+
+    function triggerMultiverse(el) {
+      glowPhrase(el);
+      const svg = document.getElementById('artP11');
+      if (svg) {
+        svg.classList.add('lit');
+        setTimeout(() => svg.classList.remove('lit'), 2300);
+      }
+      for (let i = 0; i < 14; i++) {
+        setTimeout(() => spawnShootingStar(), i * 95);
+      }
+    }
+
+    function celebrate2027() {
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => {
+          const bx = cw * (0.18 + Math.random() * 0.64);
+          const by = ch * (0.16 + Math.random() * 0.42);
+          spawnGoldBurst(bx, by, 38);
+          spawnHearts(bx, by, 6);
+        }, i * 280);
+      }
+    }
+
+    /* =====================================================================
+       CANVAS DE PARTÍCULAS DOURADAS, CORAÇÕES, PÉTALAS E ESTRELAS
+       ===================================================================== */
+    const canvas = document.getElementById('starfield');
+    const ctx = canvas.getContext('2d');
+
+    let cw = window.innerWidth;
+    let ch = window.innerHeight;
+    let dust = [];
+    let sparks = [];
+    let hearts = [];
+    let petals = [];
+    let shootingStars = [];
+
+    function resizeCanvas() {
+      cw = window.innerWidth;
+      ch = window.innerHeight;
+      canvas.width = cw;
+      canvas.height = ch;
+    }
+
+    function initDust() {
+      dust = [];
+      const count = Math.min(44, Math.floor((cw * ch) / 22000));
+      for (let i = 0; i < count; i++) {
+        dust.push({
+          x: Math.random() * cw,
+          y: Math.random() * ch,
+          r: Math.random() * 1.3 + 0.4,
+          alpha: Math.random() * 0.45 + 0.14,
+          phase: Math.random() * Math.PI * 2,
+          speed: Math.random() * 0.014 + 0.004,
+          vy: -(Math.random() * 0.12 + 0.04)
+        });
+      }
+    }
+
+    function spawnGoldBurst(x, y, count) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = Math.random() * 3 + 0.5;
+        sparks.push({
+          x, y,
+          vx: Math.cos(a) * s,
+          vy: Math.sin(a) * s - 0.85,
+          life: 1,
+          decay: Math.random() * 0.014 + 0.008,
+          r: Math.random() * 2 + 0.85,
+          color: i % 3 === 0 ? '245, 224, 174' : '212, 175, 114'
+        });
+      }
+    }
+
+    function spawnHearts(x, y, count) {
+      for (let i = 0; i < count; i++) {
+        hearts.push({
+          x: x + (Math.random() * 44 - 22),
+          y: y + (Math.random() * 16 - 8),
+          vx: (Math.random() - 0.5) * 1.1,
+          vy: -(Math.random() * 1.4 + 0.8),
+          size: Math.random() * 6 + 6,
+          phase: Math.random() * Math.PI * 2,
+          life: 1,
+          decay: Math.random() * 0.01 + 0.006,
+          color: i % 3 === 0 ? '212, 175, 114' : '216, 146, 155'
+        });
+      }
+    }
+
+    function spawnPetals(x, y, count) {
+      for (let i = 0; i < count; i++) {
+        petals.push({
+          x: x + (Math.random() * 48 - 24),
+          y: y + (Math.random() * 16 - 8),
+          vx: (Math.random() - 0.5) * 1.2,
+          vy: -(Math.random() * 1.2 + 0.4),
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.08,
+          size: Math.random() * 5 + 4,
+          life: 1,
+          decay: Math.random() * 0.009 + 0.006,
+          color: i % 2 === 0 ? '216, 146, 155' : '212, 175, 114'
+        });
+      }
+    }
+
+    function spawnShootingStar() {
+      shootingStars.push({
+        x: Math.random() * cw * 0.45 - 40,
+        y: Math.random() * ch * 0.72,
+        vx: Math.random() * 8 + 6,
+        vy: Math.random() * 2 - 1,
+        len: Math.random() * 80 + 50,
+        life: 1,
+        decay: 0.018
+      });
+    }
+
+    function drawHeart(x, y, size, color, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(size / 14, size / 14);
+      ctx.beginPath();
+      ctx.moveTo(0, 4);
+      ctx.bezierCurveTo(-7, -3, -14, 3, 0, 14);
+      ctx.bezierCurveTo(14, 3, 7, -3, 0, 4);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(${color}, ${alpha})`;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animateStarfield() {
+      ctx.clearRect(0, 0, cw, ch);
+
+      const dustFactor = (!isBookOpen || !isLightTheme) ? 1 : 0.25;
+      for (let i = 0; i < dust.length; i++) {
+        const d = dust[i];
+        d.phase += d.speed;
+        d.y += d.vy;
+        if (d.y < -10) {
+          d.y = ch + 10;
+          d.x = Math.random() * cw;
+        }
+        const twinkle = (Math.sin(d.phase) + 1) * 0.5;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(212, 175, 114, ${d.alpha * (0.4 + twinkle * 0.6) * dustFactor})`;
+        ctx.fill();
+      }
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.03;
+        p.vx *= 0.985;
+        p.life -= p.decay;
+        if (p.life <= 0) { sparks.splice(i, 1); continue; }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${p.color}, ${p.life})`;
+        ctx.fill();
+      }
+
+      for (let i = hearts.length - 1; i >= 0; i--) {
+        const h = hearts[i];
+        h.phase += 0.04;
+        h.x += h.vx + Math.sin(h.phase) * 0.4;
+        h.y += h.vy;
+        h.life -= h.decay;
+        if (h.life <= 0) { hearts.splice(i, 1); continue; }
+        drawHeart(h.x, h.y, h.size, h.color, h.life * 0.88);
+      }
+
+      for (let i = petals.length - 1; i >= 0; i--) {
+        const pt = petals[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.vy += 0.015;
+        pt.rot += pt.vrot;
+        pt.life -= pt.decay;
+        if (pt.life <= 0) { petals.splice(i, 1); continue; }
+        ctx.save();
+        ctx.translate(pt.x, pt.y);
+        ctx.rotate(pt.rot);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, pt.size, pt.size * 0.52, 0, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${pt.color}, ${pt.life * 0.85})`;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const st = shootingStars[i];
+        st.x += st.vx;
+        st.y += st.vy;
+        st.life -= st.decay;
+        if (st.life <= 0) { shootingStars.splice(i, 1); continue; }
+        const grad = ctx.createLinearGradient(st.x, st.y, st.x - st.len, st.y - st.vy * 4);
+        grad.addColorStop(0, `rgba(245, 224, 155, ${st.life})`);
+        grad.addColorStop(1, 'rgba(212, 175, 114, 0)');
+        ctx.beginPath();
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.6;
+        ctx.moveTo(st.x, st.y);
+        ctx.lineTo(st.x - st.len, st.y - st.vy * 4);
+        ctx.stroke();
+      }
+
+      requestAnimationFrame(animateStarfield);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      initDust();
+    });
+
+    window.onload = function () {
+      resizeCanvas();
+      initDust();
+      animateStarfield();
+    };
+  </script>
+</body>
+</html>
